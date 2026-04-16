@@ -1,0 +1,83 @@
+# ===================================
+# IDE / 编辑器配置
+# ===================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.suo
+*.user
+
+# ===================================
+# Maven 编译产物
+# ===================================
+springboot/target/
+*.jar
+*.war
+*.ear
+*.class
+
+# ===================================
+# Node.js / 前端依赖与构建产物
+# ===================================
+vue/node_modules/
+vue/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+
+# ===================================
+# 敏感配置文件（不上传真实凭证）
+# 请复制 application-example.yml 为 application.yml 并填写真实配置
+# ===================================
+springboot/src/main/resources/application.yml
+springboot/src/main/resources/application-prod.yml
+springboot/src/main/resources/application-local.yml
+
+# 前端生产环境配置（含服务器IP）
+# vue/.env.production
+vue/.env.local
+vue/.env.*.local
+
+# ===================================
+# 运行时数据（不属于代码仓库）
+# ===================================
+# 数据库备份文件
+db-backup/
+
+# 用户上传的文件
+files/
+
+# ===================================
+# 开发工具 / AI 辅助开发记录
+# ===================================
+.claude/
+docs/
+TEMP/
+
+# ===================================
+# 项目文档过滤（排除私密文件）
+# ===================================
+# 排除文档目录
+project documentation/毕业论文/
+project documentation/过期文档/
+
+# Office 临时文件
+~$*
+
+# ===================================
+# 操作系统文件
+# ===================================
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ===================================
+# 日志文件
+# ===================================
+*.log
+logs/

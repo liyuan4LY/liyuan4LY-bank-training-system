@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.NotificationMapper">
+
+    <!-- ==================== notification_read 批量操作 ==================== -->
+
+    <!-- 批量插入收件记录（发送广播通知时调用） -->
+    <insert id="batchInsertReadRecords">
+        INSERT IGNORE INTO notification_read (notification_id, user_id, role, is_read)
+        VALUES
+        <foreach collection="userIds" item="uid" separator=",">
+            (#{notificationId}, #{uid}, #{role}, 0)
+        </foreach>
+    </insert>
+
+    <!-- 批量标记为已读 -->
+    <update id="batchMarkAsRead">
+        UPDATE notification_read SET is_read = 1
+        WHERE user_id = #{userId} AND role = #{role} AND notification_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 用户批量删除通知（删除 notification_read 记录） -->
+    <delete id="batchDeleteUserReadRecords">
+        DELETE FROM notification_read
+        WHERE user_id = #{userId} AND role = #{role} AND notification_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- ==================== 查询 ==================== -->
+
+    <!-- 查询所有通知（管理后台，支持多条件动态查询） -->
+    <select id="selectAll" resultType="com.example.entity.Notification">
+        SELECT n.*, a.name AS sender_name FROM notification n
+        LEFT JOIN admin a ON n.sender_id = a.id
+        <where>
+            <if test="title != null and title != ''">
+                AND n.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="content != null and content != ''">
+                AND n.content LIKE CONCAT('%', #{content}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND n.type = #{type}
+            </if>
+            <if test="senderId != null">
+                AND n.sender_id = #{senderId}
+            </if>
+            <if test="senderName != null and senderName != ''">
+                AND a.name LIKE CONCAT('%', #{senderName}, '%')
+            </if>
+            <if test="targetType != null and targetType != ''">
+                AND n.target_type = #{targetType}
+            </if>
+            <if test="targetId != null">
+                AND n.target_id = #{targetId}
+            </if>
+            <if test="priority != null and priority != ''">
+                AND n.priority = #{priority}
+            </if>
+        </where>
+        ORDER BY
+            CASE n.priority WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 WHEN 'LOW' THEN 3 END,
+            n.create_time DESC
+    </select>
+
+    <!-- 分页查询当前用户的通知（基于 notification_read），支持 isRead/type 筛选 -->
+    <select id="selectPageByUser" resultType="com.example.entity.Notification">
+        SELECT n.*, a.name AS sender_name, nr.is_read
+        FROM notification_read nr
+        INNER JOIN notification n ON nr.notification_id = n.id
+        LEFT JOIN admin a ON n.sender_id = a.id
+        WHERE nr.user_id = #{userId} AND nr.role = #{role}
+        <if test="isRead != null">
+            AND nr.is_read = #{isRead}
+        </if>
+        <if test="type != null and type != ''">
+            AND n.type = #{type}
+        </if>
+        ORDER BY nr.is_read ASC,
+            CASE n.priority WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 WHEN 'LOW' THEN 3 END,
+            n.create_time DESC
+    </select>
+
+    <!-- 管理员"我的通知"：与employee的my-page逻辑相同，基于notification_read -->
+    <select id="selectAllForAdmin" resultType="com.example.entity.Notification">
+        SELECT n.*, a.name AS sender_name, nr.is_read
+        FROM notification_read nr
+        INNER JOIN notification n ON nr.notification_id = n.id
+        LEFT JOIN admin a ON n.sender_id = a.id
+        WHERE nr.user_id = #{currentAdminId} AND nr.role = 'ADMIN'
+        <if test="filter.title != null and filter.title != ''">
+            AND n.title LIKE CONCAT('%', #{filter.title}, '%')
+        </if>
+        <if test="filter.type != null and filter.type != ''">
+            AND n.type = #{filter.type}
+        </if>
+        <if test="filter.isRead != null">
+            AND nr.is_read = #{filter.isRead}
+        </if>
+        <if test="filter.priority != null and filter.priority != ''">
+            AND n.priority = #{filter.priority}
+        </if>
+        <if test="filter.senderName != null and filter.senderName != ''">
+            AND a.name LIKE CONCAT('%', #{filter.senderName}, '%')
+        </if>
+        ORDER BY nr.is_read ASC,
+            CASE n.priority WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 WHEN 'LOW' THEN 3 END,
+            n.create_time DESC
+    </select>
+
+    <!-- 管理员通知管理面板：查询所有由管理员发送的通知（sender_id IS NOT NULL） -->
+    <select id="selectAdminSentNotifications" resultType="com.example.entity.Notification">
+        SELECT n.*, a.name AS sender_name
+        FROM notification n
+        LEFT JOIN admin a ON n.sender_id = a.id
+        WHERE n.sender_id IS NOT NULL
+        <if test="filter.title != null and filter.title != ''">
+            AND n.title LIKE CONCAT('%', #{filter.title}, '%')
+        </if>
+        <if test="filter.type != null and filter.type != ''">
+            AND n.type = #{filter.type}
+        </if>
+        <if test="filter.targetType != null and filter.targetType != ''">
+            AND n.target_type = #{filter.targetType}
+        </if>
+        <if test="filter.senderName != null and filter.senderName != ''">
+            AND a.name LIKE CONCAT('%', #{filter.senderName}, '%')
+        </if>
+        <if test="filter.priority != null and filter.priority != ''">
+            AND n.priority = #{filter.priority}
+        </if>
+        ORDER BY n.create_time DESC
+    </select>
+
+</mapper>

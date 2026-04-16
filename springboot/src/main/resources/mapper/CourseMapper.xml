@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CourseMapper">
+
+    <!-- 多条件查询课程，支持动态排序 -->
+    <!-- sortBy 命名规范：field_asc / field_desc；默认 ORDER BY id DESC -->
+    <!-- 支持字段：name / no / times / teacher / location / startDate / endDate / capacity / enrolled -->
+    <!-- 注：times 字段为 VARCHAR，排序时使用 CAST(times AS UNSIGNED) 保证数字大小比较正确 -->
+    <select id="selectAll" resultType="com.example.entity.Course">
+        SELECT * FROM course
+        <where>
+            <if test="c.name != null and c.name != ''">AND name LIKE CONCAT('%', #{c.name}, '%')</if>
+            <if test="c.no != null and c.no != ''">AND no LIKE CONCAT('%', #{c.no}, '%')</if>
+            <if test="c.teacher != null and c.teacher != ''">AND teacher LIKE CONCAT('%', #{c.teacher}, '%')</if>
+            <if test="c.location != null and c.location != ''">AND location LIKE CONCAT('%', #{c.location}, '%')</if>
+            <if test="c.times != null and c.times != ''">AND times = #{c.times}</if>
+            <if test="c.capacity != null">AND capacity = #{c.capacity}</if>
+            <if test="c.status != null and c.status != ''">AND status = #{c.status}</if>
+        </where>
+        <choose>
+            <when test="sortBy == 'name_asc'">ORDER BY name ASC</when>
+            <when test="sortBy == 'name_desc'">ORDER BY name DESC</when>
+            <when test="sortBy == 'no_asc'">ORDER BY no ASC</when>
+            <when test="sortBy == 'no_desc'">ORDER BY no DESC</when>
+            <when test="sortBy == 'times_asc'">ORDER BY CAST(times AS UNSIGNED) ASC</when>
+            <when test="sortBy == 'times_desc'">ORDER BY CAST(times AS UNSIGNED) DESC</when>
+            <when test="sortBy == 'teacher_asc'">ORDER BY teacher ASC</when>
+            <when test="sortBy == 'teacher_desc'">ORDER BY teacher DESC</when>
+            <when test="sortBy == 'location_asc'">ORDER BY location ASC</when>
+            <when test="sortBy == 'location_desc'">ORDER BY location DESC</when>
+            <when test="sortBy == 'startDate_asc'">ORDER BY start_date ASC</when>
+            <when test="sortBy == 'startDate_desc'">ORDER BY start_date DESC</when>
+            <when test="sortBy == 'endDate_asc'">ORDER BY end_date ASC</when>
+            <when test="sortBy == 'endDate_desc'">ORDER BY end_date DESC</when>
+            <when test="sortBy == 'capacity_asc'">ORDER BY capacity ASC</when>
+            <when test="sortBy == 'capacity_desc'">ORDER BY capacity DESC</when>
+            <when test="sortBy == 'enrolled_asc'">ORDER BY enrolled ASC</when>
+            <when test="sortBy == 'enrolled_desc'">ORDER BY enrolled DESC</when>
+            <otherwise>ORDER BY id DESC</otherwise>
+        </choose>
+    </select>
+
+    <!-- 批量删除课程 -->
+    <delete id="deleteByIds">
+        DELETE FROM course WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 动态更新课程，只更新 Body 中传入的非 null 字段 -->
+    <update id="updateById">
+        UPDATE course
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="no != null and no != ''">no = #{no},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="times != null">times = #{times},</if>
+            <if test="teacher != null">teacher = #{teacher},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="enrolled != null">enrolled = #{enrolled},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

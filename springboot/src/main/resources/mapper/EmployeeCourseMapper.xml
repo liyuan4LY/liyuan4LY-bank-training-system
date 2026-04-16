@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.EmployeeCourseMapper">
+
+    <!-- 查询所有选课记录，支持多条件查询，关联员工表和课程表 -->
+    <select id="selectAll" resultType="com.example.entity.EmployeeCourse">
+        SELECT
+            ec.*,
+            c.name AS name,
+            c.no AS no,
+            c.start_date AS startDate,
+            c.end_date AS endDate,
+            c.status AS courseStatus,
+            c.teacher AS teacher,
+            c.location AS location,
+            c.times AS times,
+            e.name AS employeeName,
+            e.username AS username
+        FROM
+            employee_course ec
+        LEFT JOIN employee e ON ec.employee_id = e.id
+        LEFT JOIN course c ON ec.course_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                AND c.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="no != null and no != ''">
+                AND c.no LIKE CONCAT('%', #{no}, '%')
+            </if>
+            <if test="employeeId != null">
+                AND ec.employee_id = #{employeeId}
+            </if>
+            <if test="courseId != null">
+                AND ec.course_id = #{courseId}
+            </if>
+            <if test="status != null and status != ''">
+                AND ec.status = #{status}
+            </if>
+            <if test="employeeName != null and employeeName != ''">
+                AND e.name LIKE CONCAT('%', #{employeeName}, '%')
+            </if>
+            <if test="username != null and username != ''">
+                AND e.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="courseNo != null and courseNo != ''">
+                AND c.no LIKE CONCAT('%', #{courseNo}, '%')
+            </if>
+            <if test="teacher != null and teacher != ''">
+                AND c.teacher LIKE CONCAT('%', #{teacher}, '%')
+            </if>
+            <if test="location != null and location != ''">
+                AND c.location LIKE CONCAT('%', #{location}, '%')
+            </if>
+            <if test="times != null">
+                AND c.times = #{times}
+            </if>
+        </where>
+    </select>
+
+    <!-- 按 employeeId 和/或 courseId 分页查询选课记录（AND 条件，均可选），关联课程和员工表 -->
+    <select id="selectPageByCondition" resultType="com.example.entity.EmployeeCourse">
+        SELECT
+            ec.*,
+            c.name AS name,
+            c.no AS no,
+            c.start_date AS startDate,
+            c.status AS courseStatus,
+            c.teacher,
+            c.location,
+            e.name AS employeeName,
+            e.username AS username,
+            e.department
+        FROM
+            employee_course ec
+        LEFT JOIN course c ON ec.course_id = c.id
+        LEFT JOIN employee e ON ec.employee_id = e.id
+        <where>
+            <if test="employeeId != null">AND ec.employee_id = #{employeeId}</if>
+            <if test="courseId != null">AND ec.course_id = #{courseId}</if>
+            <if test="status != null and status != ''">AND ec.status = #{status}</if>
+            <if test="employeeName != null and employeeName != ''">AND e.name LIKE CONCAT('%', #{employeeName}, '%')</if>
+            <if test="name != null and name != ''">AND c.name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="username != null and username != ''">AND e.username LIKE CONCAT('%', #{username}, '%')</if>
+            <if test="courseNo != null and courseNo != ''">AND c.no LIKE CONCAT('%', #{courseNo}, '%')</if>
+        </where>
+        ORDER BY ec.enroll_time DESC, ec.id DESC
+    </select>
+
+</mapper>

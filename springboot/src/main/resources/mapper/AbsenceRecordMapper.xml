@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AbsenceRecordMapper">
+
+    <!-- 查询所有缺勤记录，支持多条件动态查询，关联员工表获取姓名 -->
+    <select id="selectAll" resultType="com.example.entity.AbsenceRecord">
+        SELECT ar.*, e.name AS employee_name, e.username AS username
+        FROM absence_record ar
+        LEFT JOIN employee e ON ar.employee_id = e.id
+        <where>
+            <if test="employeeId != null">
+                AND ar.employee_id = #{employeeId}
+            </if>
+            <if test="employeeName != null and employeeName != ''">
+                AND e.name LIKE CONCAT('%', #{employeeName}, '%')
+            </if>
+            <if test="username != null and username != ''">
+                AND e.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="absenceDate != null and absenceDate != ''">
+                AND ar.absence_date = #{absenceDate}
+            </if>
+            <if test="absenceType != null and absenceType != ''">
+                AND ar.absence_type = #{absenceType}
+            </if>
+        </where>
+        ORDER BY ar.absence_date DESC, ar.create_time DESC
+    </select>
+
+</mapper>
